@@ -1,0 +1,3 @@
+-- Restaurant mark shown in the middle of its table QR codes (inner SVG, 0 0 48 48 viewBox).
+ALTER TABLE restaurants ADD COLUMN logo_svg TEXT;
+UPDATE restaurants SET logo_svg='<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 41C17 31 26 20 39 8"/><path d="M17 31c-6-1-9-5-9-10 6 0 9 4 9 10Z"/><path d="M17 31c1-6 5-9 10-9 0 6-4 9-10 9Z"/><path d="M26 21c-5-2-7-6-6-11 5 1 7 6 6 11Z"/><path d="M26 21c2-5 6-7 11-6-1 5-6 7-11 6Z"/></g><ellipse cx="12.5" cy="33" rx="3.3" ry="4.3" transform="rotate(-35 12.5 33)" fill="currentColor"/><ellipse cx="33" cy="23.5" rx="3" ry="4" transform="rotate(40 33 23.5)" fill="currentColor"/>' WHERE slug LIKE 'casa-oliva%';

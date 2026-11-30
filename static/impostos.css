@@ -1,0 +1,48 @@
+/* Owner "Impostos e taxas" page (/admin/<slug>/impostos). Loaded after vendas.css (title, .sr,
+   .v-ok/.v-warn, .v-ico). Colours only through the theme variables, so dark mode follows. */
+.tx-note{display:flex;gap:10px;align-items:flex-start;margin:10px 0 14px;padding:12px 16px;border-radius:14px;
+  border:1px solid color-mix(in srgb,var(--olive2) 45%,var(--line));background:color-mix(in srgb,var(--olive2) 9%,var(--card));color:var(--ink)}
+.tx-note .v-ico{width:22px;height:22px;margin:1px 0 0;color:var(--olive2)}
+.tx-note strong{color:var(--olive)}
+.tx-demo{margin:0 0 12px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--ink2)}
+
+.impostos .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.tx-net{border-color:color-mix(in srgb,var(--olive2) 55%,var(--line))}
+.kpi .s{overflow-wrap:anywhere}
+
+.tx-steps{margin:4px 0 0;padding-left:22px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.tx-steps li{padding-left:4px;color:var(--ink2);min-width:0}
+.tx-steps li strong{color:var(--ink)}
+.tx-steps .scroll{margin:10px 0 6px}
+.tx-fees{min-width:420px}
+.tx-fees tfoot th{text-align:left}
+
+.tx-form fieldset{border:1px solid var(--line);border-radius:14px;margin:12px 0;padding:6px 14px 10px;min-width:0}
+.tx-form legend{padding:0 6px;font-weight:600;color:var(--olive)}
+.tx-form .check{min-height:44px}
+.tx-form .check input{width:22px;height:22px}
+.tx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}
+.tx-grid label{margin:8px 0}
+.tx-grid input{width:100%;box-sizing:border-box;min-width:0}
+.tx-form .btn{margin-top:6px}
+
+.tx-foot{margin:18px 0 32px;padding-top:10px;border-top:1px solid var(--line)}
+.tx-foot p{margin:6px 0}
+
+
+/* phones: the fee table becomes one card per row (name + value, then base + rate), no sideways scroll */
+@media(max-width:640px){
+  .tx-steps .scroll{overflow:visible}
+  .tx-fees{min-width:0}
+  .tx-fees thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tx-fees,.tx-fees tbody,.tx-fees tfoot{display:block}
+  .tx-fees tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .tx-fees td,.tx-fees th{display:block;padding:0;border:0;white-space:normal}
+  .tx-fees td:nth-child(1){grid-area:1/1;color:var(--ink)}
+  .tx-fees td:nth-child(4){grid-area:1/2;text-align:right;color:var(--ink)}
+  .tx-fees td:nth-child(2){grid-area:2/1;font-size:13px;color:var(--muted)}
+  .tx-fees td:nth-child(3){grid-area:2/2;font-size:13px;color:var(--muted);text-align:right}
+  .tx-fees tfoot th{grid-area:1/1}
+  .tx-fees tfoot td:nth-child(2){grid-area:1/2;font-size:inherit;color:var(--ink);text-align:right}
+}
+.nw{white-space:nowrap}

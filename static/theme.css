@@ -1,0 +1,119 @@
+/* Light / dark theme. Loaded after app.css. static/theme.js sets <html data-theme="light|dark">
+   (resolved from the saved choice or the device setting) before first paint; without JS the
+   device setting still applies through the media query below.
+   1) colours app.css hard-codes are routed through variables (same values in light mode);
+   2) dark mode only overrides variables. WCAG AA checked for text on bg/card/surface/field. */
+:root{
+  --surface:#fffdf9; --field:#fff; --media-bg:#ebe4d4; --viewer-bg:#ece6d7; --grid:#e4dfd2; --cat:#8a6f55;
+  --btn-bg:var(--olive); --btn-ink:#fbf8f1; --toast-bg:#26301b; --toast-ink:#fff;
+  --top-bg:rgba(244,239,228,.94); --bar-bg:rgba(244,239,228,.96); --close-bg:rgba(251,248,241,.9);
+  --chip3d-bg:rgba(251,248,236,.94); --chip3d-line:rgba(255,255,255,.6);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#14180f; --card:#1e2418; --surface:#20271a; --field:#272f20; --media-bg:#2a3123; --viewer-bg:#2a3123;
+  --ink:#efe9da; --ink2:#cdc7b4; --muted:#a7a592; --line:#39422e; --grid:#323a28;
+  --olive:#c3d29a; --olive2:#a9c07e; --accent:#e79a7c; --ok:#8fcf98; --err:#f29a8c; --cat:#d2b08f;
+  --on:#f39a63; --off:#78b2f2;
+  --btn-bg:#c3d29a; --btn-ink:#14180f; --toast-bg:#efe9da; --toast-ink:#14180f;
+  --top-bg:rgba(20,24,15,.94); --bar-bg:rgba(20,24,15,.96); --close-bg:rgba(30,36,24,.92);
+  --chip3d-bg:rgba(20,24,15,.88); --chip3d-line:rgba(255,255,255,.16);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    color-scheme:dark;
+    --bg:#14180f; --card:#1e2418; --surface:#20271a; --field:#272f20; --media-bg:#2a3123; --viewer-bg:#2a3123;
+    --ink:#efe9da; --ink2:#cdc7b4; --muted:#a7a592; --line:#39422e; --grid:#323a28;
+    --olive:#c3d29a; --olive2:#a9c07e; --accent:#e79a7c; --ok:#8fcf98; --err:#f29a8c; --cat:#d2b08f;
+    --on:#f39a63; --off:#78b2f2;
+    --btn-bg:#c3d29a; --btn-ink:#14180f; --toast-bg:#efe9da; --toast-ink:#14180f;
+    --top-bg:rgba(20,24,15,.94); --bar-bg:rgba(20,24,15,.96); --close-bg:rgba(30,36,24,.92);
+    --chip3d-bg:rgba(20,24,15,.88); --chip3d-line:rgba(255,255,255,.16);
+  }
+}
+
+/* colours app.css hard-codes, now themable */
+.top{background:var(--top-bg)}
+.bar{background:var(--bar-bg)}
+.dish{background:var(--surface)}
+.dish-media{background:var(--media-bg)}
+.chip3d{background:var(--chip3d-bg);border-color:var(--chip3d-line)}
+.cat-name{color:var(--cat)}
+.btn{background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-ink)}
+.btn.ghost{background:transparent;border-color:var(--olive);color:var(--olive)}
+.tables button.on,.chip.on{background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-ink)}
+.close,.viewer .size{background:var(--close-bg);color:var(--ink)}
+.viewer,.viewer model-viewer,.bar-h{background:var(--viewer-bg)}
+input,select,.qty button,.tables button,.tapgrid button,.wa{background:var(--field);color:var(--ink)}
+.toast,.tip{background:var(--toast-bg);color:var(--toast-ink)}
+.chart .grid{stroke:var(--grid)}
+input[type=checkbox]{accent-color:var(--olive2)}
+
+/* Table QR codes stay dark-on-light in every theme (and on paper). */
+.qr-card,.qr-preview{
+  --bg:#f4efe4; --card:#fbf8f1; --ink:#26301b; --ink2:#4e573f; --muted:#666b57; --line:#e2dccd; --olive:#3d4a2a; --olive2:#566b36;
+  color:var(--ink);
+}
+.qr-card{background:#fffdf9}
+.qr-preview svg{background:#fffdf9}
+:root[data-theme="dark"] .qr-preview svg{box-shadow:0 0 0 6px #fffdf9}
+:root[data-theme="dark"] .qr-card{border-color:#6f6a5a}
+
+/* "Idioma e tema" (worker/src/pages.rs `settings`, static/settings.js): one header button on
+   every page, opening a popover with the language and the appearance. Hidden until theme.js
+   has run (the popover needs JS; the diner menu keeps its PT/EN/ES links without JS). */
+.set{position:relative;display:none;flex:none}
+[data-theme-pref] .set{display:block}
+.set-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:44px;padding:0 12px 0 10px;
+  border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--olive);cursor:pointer;
+  font-size:13px;font-weight:700;letter-spacing:.05em;-webkit-tap-highlight-color:transparent}
+.set-btn:hover,.set-btn[aria-expanded="true"]{border-color:var(--olive2)}
+.set-btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.set-btn svg{width:22px;height:22px;flex:none}
+.set-knock{fill:var(--card)}
+.set-code:empty{display:none}
+.top .set-btn{margin:-6px 0}
+.set-pop{position:absolute;right:0;top:calc(100% + 10px);z-index:30;width:min(300px,calc(100vw - 16px));padding:14px 14px 16px;
+  border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-align:left;
+  box-shadow:0 22px 44px -20px rgba(20,24,15,.5)}
+.set-h{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.set-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.set-opts + .set-h{margin-top:16px}
+.set-opts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:58px;padding:6px 4px;
+  border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);cursor:pointer;
+  font-size:13px;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.set-opts b{font-size:15px;letter-spacing:.05em;color:var(--olive)}
+.set-opts svg{width:20px;height:20px;color:var(--olive)}
+.set-opts button:hover{border-color:var(--olive2)}
+.set-opts button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.set-opts button[aria-checked="true"]{background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-ink)}
+.set-opts button[aria-checked="true"] b,.set-opts button[aria-checked="true"] svg{color:inherit}
+/* headers of pages without the sticky bar (landing, credits, login, WhatsApp summary) */
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.head-row .brand{padding-top:0;min-width:0}
+.top-r{display:flex;align-items:center;gap:8px;flex:none}
+/* Diner menu on phones: the button replaces the inline PT/EN/ES links so the name has room. */
+@media (max-width:600px){[data-theme-pref] .page-menu .top .lang{display:none}}
+
+/* staff tablet app: install button, iPad tip, header wraps on phones */
+.page-staff .top{flex-wrap:wrap;row-gap:8px}
+.page-staff .links{align-items:center}
+.install{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit;font-size:13px}
+.install svg{width:15px;height:15px}
+.install-tip{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;max-width:none;margin-top:14px}
+.install-tip svg{width:18px;height:18px;vertical-align:-3px;color:var(--olive)}
+.install-tip p{margin:0;flex:1 1 240px}
+.install-tip .chip{cursor:pointer;font:inherit;font-size:13px}
+.page-offline .wrap{padding-top:64px}
+
+/* paper is always light */
+@media print{
+  :root[data-theme][data-theme],:root:not([data-theme]):not([data-theme]){
+    color-scheme:light;
+    --bg:#f4efe4; --card:#fbf8f1; --ink:#26301b; --ink2:#4e573f; --muted:#666b57; --line:#e2dccd;
+    --olive:#3d4a2a; --olive2:#566b36; --accent:#a04830; --ok:#2f6b3a; --err:#a2362a; --on:#eb6834; --off:#2a78d6;
+    --surface:#fffdf9; --field:#fff; --media-bg:#ebe4d4; --viewer-bg:#ece6d7; --grid:#e4dfd2; --cat:#8a6f55;
+    --btn-bg:#3d4a2a; --btn-ink:#fbf8f1; --toast-bg:#26301b; --toast-ink:#fff;
+  }
+  .set{display:none!important}
+}

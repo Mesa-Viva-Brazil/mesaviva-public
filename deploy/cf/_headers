@@ -1,0 +1,21 @@
+# Workers static assets headers (copied to public/_headers by build.sh).
+# Media (photos, posters, spins, 3D models, video, icons) keep their URLs across releases: one day.
+/static/*
+  Cache-Control: public, max-age=86400
+  X-Content-Type-Options: nosniff
+
+# CSS and JS are always linked with ?v=ASSET_V (pages.rs layout), so each release has new URLs:
+# browsers keep them for a year without asking again. The two unversioned users are the staff
+# app's offline page and its service worker precache, which fetches with cache: 'reload'.
+# static/vendor/* (model-viewer, decoders) is pinned third-party code: a new version must get a
+# new path (as model-viewer/4.0.0/ and draco/1.5.6/ do), never be replaced in place.
+/static/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/static/*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/static/models/*.usdz
+  Content-Type: model/vnd.usdz+zip

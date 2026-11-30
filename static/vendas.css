@@ -1,0 +1,65 @@
+/* Owner "Vendas" page (/admin/<slug>/vendas). Colours only through the theme variables
+   (app.css / theme.css), so the dark theme and "Idioma e tema" apply as on every page. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vendas .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.v-title{font-family:var(--serif);font-weight:500;font-size:clamp(26px,4.4vw,34px);line-height:1.15;color:var(--olive);margin:18px 0 4px}
+.v-ok{color:var(--ok);font-weight:600}
+.v-warn{color:var(--err);font-weight:600}
+#bate strong .v-ok{font-weight:500}
+
+/* channel split */
+.v-split{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--grid)}
+.v-split i{display:block;height:100%}
+.ch-salao{background:var(--olive2)} .ch-ifood{background:var(--accent)} .ch-balcao{background:var(--cat)}
+.v-legend{display:flex;flex-wrap:wrap;gap:4px 6px;margin:10px 0 0;font-size:14px;color:var(--ink2)}
+.v-legend .sw{width:10px;height:10px;border-radius:3px;margin-right:6px}
+.v-legend b{color:var(--ink);font-weight:600}
+
+/* unmapped items */
+.v-queue{border-color:color-mix(in srgb,var(--err) 55%,var(--line));background:color-mix(in srgb,var(--err) 6%,var(--card))}
+.v-queue h2{color:var(--err)}
+.v-items{list-style:none;margin:6px 0 0;padding:0}
+.v-items li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:center;gap:10px 16px;padding:12px 0;border-top:1px solid var(--line)}
+@media(max-width:640px){.v-items li{grid-template-columns:minmax(0,1fr)}}
+.v-item{display:grid;gap:2px;min-width:0}
+.v-item strong{overflow-wrap:anywhere}
+.v-assoc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
+.v-assoc{flex-wrap:nowrap}.v-assoc select{flex:1 1 0;width:0;min-width:0}.v-assoc .btn{flex:none}
+
+/* import */
+.v-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.v-form label{margin:0;min-width:0;flex:1 1 240px}
+.v-form input[type=file]{width:100%;max-width:100%;box-sizing:border-box;padding:9px 10px}
+.v-form select{width:100%}
+.v-cols{margin-top:12px;padding-top:4px;border-top:1px dashed var(--line)}
+.v-colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 12px}
+.v-colgrid label{margin:8px 0}
+.v-colgrid label.miss{color:var(--err);font-weight:600}
+.v-colgrid select{width:100%}
+#imp-out:empty{display:none}
+#imp-out{margin:12px 0 0}
+
+/* day list: gaps vs the till's close are shown in words and colour */
+.vday td{vertical-align:middle}
+.vday tr.gap td{background:color-mix(in srgb,var(--err) 9%,transparent)}
+.v-close{display:flex;gap:6px;align-items:center;margin:0}
+.v-close input{width:120px;min-height:44px;padding:8px 10px}
+.v-close .btn{min-height:44px;padding:6px 14px}
+@media(max-width:640px){
+  .v-days .scroll{overflow:visible}
+  .vday thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .vday,.vday tbody{display:block}
+  .vday tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .vday td{display:block;padding:2px 0;border:0;white-space:normal;text-align:left}
+  .vday td.n{text-align:left}
+  .vday td::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted)}
+  .vday td[data-l="Dia"]{grid-column:1/-1;font-weight:600}
+  .vday td[data-l="Dia"]::before,.vday td[data-l="Fechamento"]::before{display:none}
+  .vday td[data-l="Fechamento"],.vday td[data-l="Diferença"]{grid-column:1/-1}
+  .vday tr.gap td{background:none}
+  .vday tr.gap{background:color-mix(in srgb,var(--err) 9%,transparent);border:1px solid color-mix(in srgb,var(--err) 45%,var(--line));border-radius:12px}
+  .v-close input{flex:1;width:auto;min-width:0;min-height:44px}
+  .v-close .btn{min-height:44px}
+}
+
+.v-ico{width:1em;height:1em;vertical-align:-.14em;margin-right:.3em;flex:none}

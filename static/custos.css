@@ -1,0 +1,129 @@
+/* Owner "Custos" pages (/admin/<slug>/custos and the ficha editor). Builds on vendas.css
+   (.v-title, .v-ico, .sr, .kpis). Colours only through the theme variables, so the dark theme and
+   "Idioma e tema" apply as on every page; --warn is the one colour added here (AA on card and bg). */
+:root{--warn:#855400}
+:root[data-theme="dark"]{--warn:#e7c06b}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--warn:#e7c06b}}
+
+.custos .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.custos .kpi strong{overflow-wrap:anywhere}
+.c-note{display:flex;gap:6px;align-items:flex-start;margin:12px 0;padding:10px 14px;border-radius:12px;font-size:14px;color:var(--ink);
+  background:color-mix(in srgb,var(--warn) 9%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line))}
+.c-note .v-ico{margin-top:.25em}
+.c-err{color:var(--err);font-weight:600}
+div.c-err{padding:10px 14px;border:1px solid color-mix(in srgb,var(--err) 50%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--err) 6%,var(--card))}
+div.c-err p{margin:0 0 4px} div.c-err ul{margin:0;padding-left:20px;font-weight:500}
+
+/* tabs: current one is bold, raised and underlined (not colour alone) */
+.c-tabs{display:flex;gap:4px;margin:16px 0 6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.c-tabs a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin-bottom:-1px;border:1px solid transparent;border-bottom:0;
+  border-radius:12px 12px 0 0;text-decoration:none;color:var(--ink2);font-weight:500}
+.c-tabs a[aria-current=page]{background:var(--card);border-color:var(--line);color:var(--olive);font-weight:700;box-shadow:inset 0 -3px 0 var(--olive)}
+
+/* status words with an icon and a colour */
+.c-st{display:inline;font-weight:600}
+.c-st.ok{color:var(--ok)} .c-st.warn{color:var(--warn)} .c-st.err{color:var(--err)}
+p.c-st{display:block;margin:10px 0}
+.c-none{display:inline-block;padding:1px 8px;border:1px dashed var(--muted);border-radius:8px;font-size:13px;color:var(--ink2)}
+.c-up{color:var(--err);font-weight:600} .c-down{color:var(--ok);font-weight:600}
+.c-sub{display:block}
+.c-h2row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.c-h2row h2{margin:0}
+.c-empty{margin:8px 0;padding:14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
+
+/* tables */
+.c-table td{vertical-align:middle}
+.c-table td:first-child{white-space:normal;min-width:150px}
+.c-table td[data-l="Ingrediente"]>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.c-catrow th{padding:18px 10px 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--olive);background:none}
+.c-table tr.none td{background:color-mix(in srgb,var(--line) 30%,transparent)}
+.c-act{text-align:right}
+.c-act .btn,.c-inline .btn,.c-period .btn{min-height:44px;padding:6px 14px;white-space:nowrap}
+.c-inline{display:flex;gap:6px;align-items:center;margin:0}
+.c-inline input{width:110px}
+.c-spark{display:block;overflow:visible}
+.c-spark polyline{fill:none;stroke:var(--olive2);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.c-spark circle{fill:var(--olive)}
+.c-vtable tr.vr-warn td{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.c-vtable tr.vr-err td{background:color-mix(in srgb,var(--err) 9%,transparent)}
+.c-flag{white-space:normal;min-width:180px}
+@media(max-width:640px){
+  .custos .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .custos .kpi{padding:12px}
+  .custos .kpi strong{font-size:21px}
+  .custos .scroll{overflow:visible}
+  .c-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .c-table,.c-table tbody{display:block}
+  .c-table tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;padding:12px;border-bottom:1px solid var(--line)}
+  .c-table td{display:block;padding:2px 0;border:0;white-space:normal;text-align:left;background:none!important;min-width:0}
+  .c-table td.n{text-align:left}
+  .c-table tr.c-catrow{display:block;padding:14px 0 4px;border:0}
+  .c-table tr.c-catrow th{display:block;padding:0}
+  .c-table td::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted)}
+  .c-table td[data-l="Prato"],.c-table td[data-l="Ingrediente"],.c-table td[data-l="Novo preço"],.c-table td[data-l="Situação"],.c-table td.c-act{grid-column:1/-1}
+  .c-table td[data-l="Prato"]::before,.c-table td[data-l="Ingrediente"]::before,.c-table td.c-act::before{display:none}
+  .c-table tr.none{background:color-mix(in srgb,var(--line) 30%,transparent)}
+  .c-vtable tr.vr-warn{background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-radius:12px;margin:6px 0}
+  .c-vtable tr.vr-err{background:color-mix(in srgb,var(--err) 9%,transparent);border:1px solid color-mix(in srgb,var(--err) 45%,var(--line));border-radius:12px;margin:6px 0}
+  .c-act{text-align:left}
+  .c-act .btn{width:100%}
+  .c-inline input{flex:1;width:auto;min-width:0}
+}
+
+/* forms */
+.custos textarea{display:block;width:100%;min-height:128px;margin-top:6px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--field);color:var(--ink);font:inherit;font-size:15px;line-height:1.45;resize:vertical}
+.custos form label{color:var(--ink2)}
+.c-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}
+.c-grid label{margin:8px 0;min-width:0}
+.c-grid input,.c-grid select{width:100%}
+.c-grid .c-wide{grid-column:1/-1}
+.c-delform{margin-top:6px}
+.c-out:empty{display:none}
+.c-out{margin-top:12px}
+.c-prev{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+.c-prev li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.c-prev li b{overflow-wrap:anywhere}
+.c-prev .c-st{grid-column:1/-1;font-weight:500}
+.c-period{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0 12px}
+.c-period label{margin:0}
+.c-day input{max-width:240px}
+.custos details>summary{padding:10px 0;line-height:24px;cursor:pointer;color:var(--olive);font-weight:600}
+.c-del{margin-top:20px}
+
+/* stock count */
+.c-counts{list-style:none;margin:6px 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 20px}
+.c-counts li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.c-counts label{display:block;margin:0;min-width:0;color:var(--ink);font-size:15px}
+.c-qty{display:flex;align-items:center;gap:6px;flex:none}
+.c-qty input{width:100px}
+.c-u{width:22px;font-size:13px;color:var(--muted)}
+
+/* ficha editor */
+.c-yield{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 14px}
+.c-yield label{margin:6px 0}
+.c-lines{display:grid;gap:8px;margin:10px 0}
+.c-line{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.1fr) 44px;gap:8px;align-items:end}
+.c-line label,.c-line .c-f{display:block;margin:0;min-width:0}
+.c-line input,.c-line select{width:100%}
+.c-head{font-size:12px;font-weight:600;color:var(--muted);align-items:center}
+.c-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.c-f-cost output{display:flex;align-items:center;justify-content:flex-end;min-height:44px;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.c-rm{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink2);cursor:pointer}
+.c-rm svg{width:18px;height:18px}
+.c-paste{margin-top:8px}
+.c-sum dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0}
+.c-sum dl div{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.c-sum dt{font-size:13px;color:var(--muted)}
+.c-sum dd{margin:0;font-family:var(--serif);font-size:22px;color:var(--olive)}
+.c-sum dd .c-st{font-family:var(--sans);font-size:16px}
+.c-save{margin:8px 0 18px}
+@media(max-width:640px){
+  .c-head{display:none}
+  .c-line{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .c-f-name{grid-column:1/-1}
+  .c-lbl{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;display:block;margin-bottom:4px;font-size:12px;color:var(--muted)}
+  .c-f-cost output{justify-content:flex-start}
+  .c-rm{grid-column:2;justify-self:end}
+  .c-save .btn{width:100%}
+}

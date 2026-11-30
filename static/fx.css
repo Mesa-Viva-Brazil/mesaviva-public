@@ -1,0 +1,28 @@
+/* Mesa Viva: pointer tilt + glare for dish cards and dashboard KPI cards (driven by static/fx.js).
+   Desktop mouse only and never with reduced motion. Transforms only: no layout shift.
+   --px / --py run from -1 to 1 across the card; .live is set while the mouse is over it. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .dish, .kpi { position: relative; --px: 0; --py: 0;
+    transition: transform .55s cubic-bezier(.2, .8, .2, 1), box-shadow .45s ease; }
+  .dish.live, .kpi.live { z-index: 1;
+    transition: transform .12s linear, box-shadow .3s ease;
+    transform: perspective(900px) rotateX(calc(var(--py) * -5deg)) rotateY(calc(var(--px) * 6deg)) translateY(-2px);
+    box-shadow: calc(var(--px) * -10px) calc(var(--py) * -8px + 18px) 34px -18px rgba(38, 48, 27, .38); }
+
+  /* soft glare that follows the pointer; never takes clicks */
+  .dish::after, .kpi::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+    opacity: 0; transition: opacity .45s ease; mix-blend-mode: soft-light;
+    background: radial-gradient(circle at calc(50% + var(--px) * 50%) calc(50% + var(--py) * 50%), rgba(255, 253, 244, .75), rgba(255, 253, 244, 0) 58%); }
+  .dish.live::after, .kpi.live::after { opacity: 1; }
+
+  /* a little depth: the photo drifts against the tilt, inside its own frame */
+  .dish-media { overflow: hidden; }
+  .dish .photo img { transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
+  .dish.live .photo img { transition: transform .15s linear;
+    transform: scale(1.05) translate(calc(var(--px) * -5px), calc(var(--py) * -4px)); }
+
+  /* KPI cards are text: half the angle, no lift shadow drama */
+  .kpi.live { transform: perspective(700px) rotateX(calc(var(--py) * -3deg)) rotateY(calc(var(--px) * 3.5deg));
+    box-shadow: calc(var(--px) * -6px) calc(var(--py) * -5px + 10px) 24px -16px rgba(38, 48, 27, .3); }
+  .kpi.live::after { opacity: .5; } /* keep the small grey labels readable */
+}

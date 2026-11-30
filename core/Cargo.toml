@@ -1,0 +1,9 @@
+[package]
+name = "mesaviva-core"
+version = "0.3.0"
+edition = "2021"
+description = "Mesa Viva shared logic: Brazil local time, AR experiment schedule, check keys"
+license = "UNLICENSED"
+
+[dependencies]
+sha2 = "0.10"

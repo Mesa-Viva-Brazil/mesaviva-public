@@ -1,0 +1,58 @@
+# Mesa Viva on Cloudflare Workers (Workers Paid, US$5/month; the free plan also works for tests): Rust/wasm Worker + D1 + static assets.
+#   sh deploy/cf/deploy.sh          build + deploy
+#   npx wrangler dev                local (uses a local D1 copy in .wrangler/)
+name = "mesaviva"
+main = "worker/build/index.js"
+compatibility_date = "2026-11-01"
+# First deploy: free address https://mesaviva.<your-subdomain>.workers.dev
+workers_dev = true
+# Own domain (optional, see COMECE-AQUI.md step 7): uncomment and put your domain.
+# routes = [{ pattern = "cardapio.seudominio.com.br", custom_domain = true }]
+
+[build]
+command = "sh deploy/cf/build.sh"
+watch_dir = ["worker/src", "static"]
+
+[assets]
+directory = "./public"          # built by deploy/cf/build.sh from ./static (served at /static/...)
+binding = "ASSETS"
+not_found_handling = "none"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mesaviva"
+database_id = "COLE-AQUI-O-ID-DO-SEU-D1"   # printed by: npx wrangler d1 create mesaviva
+migrations_dir = "migrations"
+
+[vars]
+MV_PRIVATE = "1"                # whole site behind login until launch (3D files stay public for AR viewers)
+# MV_PUBLIC_ORIGIN = "https://cardapio.seudominio.com.br"   # optional: the address printed on QR codes
+
+# Nightly at 03:17 in Brasília: repair yesterday's sales rollups, delete menu events older than
+# 90 days and answered waiter calls older than a day (worker/src/ledger.rs, nightly).
+[triggers]
+crons = ["17 6 * * *"]
+
+[observability]
+enabled = true
+
+# Secrets (never in this file): MV_TABLE_KEY signs table QR links and diner session ids.
+#   Live: `npx wrangler secret put MV_TABLE_KEY` (32+ random chars, e.g. `openssl rand -base64 32`)
+#   before deploying; without it orders, waiter calls and analytics events are refused.
+#   Local: a line MV_TABLE_KEY=... in .dev.vars. Changing it invalidates every printed QR code.
+
+# Workers Rate Limiting (free), per client IP (worker/src/lib.rs `rate_limit`). Period: 10 or 60 s.
+[[ratelimits]]
+name = "RL_EVENTS"              # POST /api/events (a restaurant's Wi-Fi puts many phones behind one IP)
+namespace_id = "4101"
+simple = { limit = 300, period = 60 }
+
+[[ratelimits]]
+name = "RL_DINER"               # POST /api/orders and /api/call (separate counters)
+namespace_id = "4102"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "RL_LOGIN"               # POST /login
+namespace_id = "4103"
+simple = { limit = 10, period = 60 }

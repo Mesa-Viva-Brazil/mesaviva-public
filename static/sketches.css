@@ -1,0 +1,11 @@
+/* ---------- falling line sketches: one fixed layer behind all content ---------- */
+.sketches{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:0;color:var(--olive2)}
+.sketches svg{position:absolute;top:-120px;opacity:.16;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  animation:skfall linear infinite,sksway ease-in-out infinite alternate;will-change:translate,rotate}
+.sketches svg.alt{color:var(--accent);opacity:.12}
+@keyframes skfall{from{translate:0 0}to{translate:0 calc(100vh + 260px)}}
+@keyframes sksway{from{margin-left:-16px;rotate:-8deg}to{margin-left:20px;rotate:var(--r,30deg)}}
+@media (max-width:700px){.sketches svg{opacity:.12}.sketches svg.alt{opacity:.09}}
+@media (prefers-reduced-motion:reduce){.sketches{display:none}}
+/* page content sits above the layer (the sticky header and sheets already have their own z-index) */
+.page-menu main.wrap,.page-credits main,.page-login main{position:relative;z-index:1}
