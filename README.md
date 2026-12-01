@@ -47,7 +47,7 @@ Cost budget (kept low even on the paid plan): every D1 query is indexed and meas
 ```bash
 npx wrangler d1 migrations apply mesaviva --local
 ./bin/mesaviva-admin user set tester --local
-sh tests/qa-users.sh                      # test accounts: tester (superadmin), qa-staff, qa-owner
+sh tests/qa-users.sh                      # test accounts tester (superadmin), qa-staff, qa-owner; random passwords in .qa.env
 npx wrangler dev --port 8787              # http://127.0.0.1:8787 (.dev.vars: MV_DEV=1 and MV_TABLE_KEY=<random>)
 ./build.sh                                # native tools: mesaviva-admin, mesaviva-sim
 ```

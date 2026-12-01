@@ -730,7 +730,7 @@ async fn events(app: &App, req: &mut Request) -> Result<Response> {
     // Only session ids this server issued (menu page) for this restaurant and table.
     if !trusted && !sign::sid_ok(&b.s.id, &b.s.r, b.s.t) {
         if !sign::configured() {
-            console_error!("MV_TABLE_KEY is not set: diner events are refused");
+            console_error!("MV_TABLE_KEY is missing or shorter than 16 bytes: diner events are refused");
         }
         return Err(forbidden("sid"));
     }
@@ -789,7 +789,7 @@ struct OrderIn {
 fn check_table(slug: &str, table: i64, k: Option<&str>, sid: Option<&str>) -> Result<()> {
     if !sign::table_ok(slug, table, k) {
         if !sign::configured() {
-            console_error!("MV_TABLE_KEY is not set: table orders and calls are refused");
+            console_error!("MV_TABLE_KEY is missing or shorter than 16 bytes: table orders and calls are refused");
         }
         return Err(forbidden("mesa"));
     }

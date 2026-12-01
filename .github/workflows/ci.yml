@@ -11,6 +11,19 @@ concurrency:
   # showed only "cancelled"); other branches: a newer push replaces the running check
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
+  secrets:
+    # Secret scan of the full history and the tree (gitleaks, rules in .gitleaks.toml)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks git . --redact --no-banner
+          ./gitleaks dir . --redact --no-banner
   test:
     # pinned: Playwright 1.59 has no Chromium build for Ubuntu 26.04 (ubuntu-latest)
     runs-on: ubuntu-24.04
@@ -53,7 +66,7 @@ jobs:
           npm ci
           npx playwright-core install --with-deps chromium
       - name: Browser suite
-        run: BASE=http://127.0.0.1:8787 QA_USER=tester QA_PASS=local-test-463cb04d30fd node tools/e2e/check.mjs
+        run: BASE=http://127.0.0.1:8787 node tools/e2e/check.mjs   # logins from .qa.env (tests/qa-users.sh)
       - name: Server log on failure
         if: failure()
         run: tail -200 wrangler-dev.log

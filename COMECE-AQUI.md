@@ -86,7 +86,7 @@ cargo install worker-build --version 0.9.0 --locked
 ### Passo 2 · Baixar o código
 
 ```bash
-git clone https://github.com/leanddouglas/mesaviva-public.git mesaviva
+git clone https://github.com/Mesa-Viva-Brazil/mesaviva-public.git mesaviva
 cd mesaviva
 ```
 

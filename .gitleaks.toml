@@ -1,0 +1,23 @@
+# Secret scan config (gitleaks). Default rules plus Mesa Viva's own secrets.
+# Run: gitleaks git . && gitleaks dir .    (CI runs it on every push; .githooks/pre-commit on commit)
+[extend]
+useDefault = true
+
+[[rules]]
+id = "mesaviva-worker-secret"
+description = "Mesa Viva Worker secret with a literal value (MV_TABLE_KEY, MV_API_KEY)"
+regex = '''(?i)\bMV_(TABLE|API)_KEY\s*[=:]\s*['"]?([A-Za-z0-9+/_\-]{16,}={0,2})'''
+secretGroup = 2
+keywords = ["mv_table_key", "mv_api_key"]
+
+[[rules]]
+id = "cloudflare-api-token"
+description = "Cloudflare API token in a CLOUDFLARE_API_TOKEN / CF_API_TOKEN assignment"
+regex = '''(?i)\b(CLOUDFLARE|CF)_API_TOKEN\s*[=:]\s*['"]?([A-Za-z0-9_\-]{40})'''
+secretGroup = 2
+keywords = ["cloudflare_api_token", "cf_api_token"]
+
+[allowlist]
+description = "Vendored minified libraries and the CI dummy key"
+paths = ['''static/vendor/''', '''(^|/)node_modules/''']
+regexes = ['''ci-only-dummy-key-not-a-secret''']
