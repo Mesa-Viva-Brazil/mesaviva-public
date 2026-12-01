@@ -17,3 +17,5 @@ node_modules/
 /worker/target/
 /.claude/
 .qa.env
+# Second deploys (e.g. wrangler.v2.toml): per-account D1 ids, kept local
+wrangler.*.toml
