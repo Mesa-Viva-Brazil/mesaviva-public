@@ -57,3 +57,13 @@ jobs:
       - name: Server log on failure
         if: failure()
         run: tail -200 wrangler-dev.log
+  assets:
+    # 3D dishes: .glb/.usdz/poster/spin present, within the phone budget, life-size per size_cm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/check-assets.mjs
