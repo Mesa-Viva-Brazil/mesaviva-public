@@ -9,8 +9,9 @@
 //!   `MENU_FRESH_MS`.
 //! - Signed-in session -> account (id, name, superadmin) for 60 s, and the account's role per
 //!   restaurant for 60 s, keyed by the token's SHA-256 (never the token). Only valid sessions are
-//!   cached; logout deletes the session entry. A revoked session or changed role can therefore
-//!   keep working for up to 60 s in a data centre that cached it.
+//!   cached; logout deletes the session entry. Writes never use these entries (lib.rs
+//!   `fresh_auth`), so a revoked session or role cannot change anything; read-only pages and
+//!   polls can keep working for up to 60 s in a data centre that cached it.
 //! - Table QR SVGs, keyed by a hash of the signed table link, logo and drawing version: the
 //!   content never changes for a key, so it is kept for 30 days.
 //!

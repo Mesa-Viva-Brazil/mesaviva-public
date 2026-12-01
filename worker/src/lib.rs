@@ -40,6 +40,10 @@ struct App {
     /// Key for the local simulator (`x-key`): read only when MV_DEV=1, so production ignores it.
     api_key: Option<String>,
     dev: bool,
+    /// Writes (POST etc.) skip the 60 s session/role cache and check D1, so a deleted,
+    /// signed-out or revoked account cannot change anything once revoked; read-only polls
+    /// stay cached (staff tablets poll every few seconds) and expire within 60 s.
+    fresh_auth: bool,
     /// Per-request caches: the signed-in account and its role per restaurant slug.
     who: RefCell<Option<Option<auth::Who>>>,
     roles: RefCell<HashMap<String, Option<Role>>>,
@@ -73,7 +77,8 @@ impl App {
             // for 60 s (keyed by the token's hash) instead of two D1 rows per request.
             let th = auth::sha256_hex(&t);
             let now = now_ms();
-            match self.edge.session(&th, now).await {
+            let hit = if self.fresh_auth { None } else { self.edge.session(&th, now).await };
+            match hit {
                 Some(w) => Some(w),
                 None => {
                     let w = auth::session_user(&self.db, &t).await?;
@@ -107,8 +112,8 @@ async fn require(app: &App, h: &Headers, slug: &str, need: Role) -> Result<auth:
             // Per request, and in the Cache API for 60 s like the session itself (edge.rs).
             let th = auth::token_from(h).map(|t| auth::sha256_hex(&t));
             let hit = match &th {
-                Some(th) => app.edge.role(th, slug).await,
-                None => None,
+                Some(th) if !app.fresh_auth => app.edge.role(th, slug).await,
+                _ => None,
             };
             let r = match hit {
                 Some(r) => r,
@@ -282,6 +287,7 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
         d1fail: dev && url.query_pairs().any(|(k, v)| k == "_d1fail" && v == "1"),
         edge,
         ctx,
+        fresh_auth: !matches!(req.method(), Method::Get | Method::Head | Method::Options),
         who: RefCell::new(None),
         roles: RefCell::new(HashMap::new()),
     };
