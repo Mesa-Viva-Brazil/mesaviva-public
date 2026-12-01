@@ -78,6 +78,7 @@ All three meet in one key: table + local day + meal (lunch < 16h ≤ dinner, Bra
 Apple Object Capture (built into macOS) + Blender 5.2, no cloud:
 ```bash
 tools/scan-dish.sh ~/Pictures/pudim-photos pudim 18   # photos folder, file name, plate width in cm
+node tools/check-assets.mjs                           # every 3D dish: files present, size budget, life-size width (CI runs it)
 ```
 Take 30–60 photos walking around the plate twice (low and high), even light, no steam or moving hands. In ~20 s it writes `static/models/<name>.glb` (web/Android), `<name>.usdz` (iPhone AR, checked with `usdchecker --arkit`), `static/spins/<name>.webp` (turntable for phones without 3D) and `static/posters/<name>.webp`. Tested on 48 synthetic photos of the cake: 24 × 22.3 × 8.2 cm vs the original 24 × 24 × 7.9 cm.
 
