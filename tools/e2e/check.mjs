@@ -169,6 +169,8 @@ async function run(devName, ctxOpts) {
     // tapping the dark backdrop closes it
     const box = await page.locator('#sheet').boundingBox();
     await page.mouse.click(box.x + 5, box.y + 5);
+    // closing is animated: give a slow CI runner up to 2 s
+    await page.waitForFunction(() => document.getElementById('sheet').hidden, null, { timeout: 2000 }).catch(() => {});
     rec(devName, 'tap outside closes sheet', !(await sheetOpen(page)));
     // background must not scroll while the sheet is open
     await page.locator(`.dish[data-id="${ids[0]}"] .photo`).click();
