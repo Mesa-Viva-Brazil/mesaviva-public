@@ -1,0 +1,10 @@
+#!/bin/sh
+# Blocks a commit that adds a secret. Enable once per clone:  git config core.hooksPath .githooks
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --redact --no-banner . || { echo "pre-commit: possible secret staged (see above). Remove it, or rotate it if it was real."; exit 1; }
+else
+  echo "pre-commit: gitleaks not installed (brew install gitleaks); secret check skipped." >&2
+fi
+for f in $(git diff --cached --name-only --diff-filter=A); do
+  case "$f" in .dev.vars|*.dev.vars|.qa.env|*.pem|*.key|.env|.env.*) echo "pre-commit: refusing to commit $f (local secrets file)"; exit 1;; esac
+done

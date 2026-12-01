@@ -16,3 +16,4 @@ node_modules/
 /worker/build/
 /worker/target/
 /.claude/
+.qa.env

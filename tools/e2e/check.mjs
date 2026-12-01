@@ -1,5 +1,5 @@
 // Mesa Viva browser check: back navigation, 3D rendering, click targets, on desktop and phones.
-//   BASE=http://127.0.0.1:8096 QA_USER=... QA_PASS=... node tools/e2e/check.mjs
+//   BASE=http://127.0.0.1:8096 node tools/e2e/check.mjs   (logins from .qa.env, see tests/qa-users.sh)
 // Exits 1 if any check fails. Prints one line per check.
 import { chromium, devices } from 'playwright-core';
 import os from 'node:os';
@@ -11,6 +11,11 @@ import { ledgerChecks } from './ledger.mjs';
 import { impostosChecks } from './impostos.mjs';
 import { custosChecks } from './custos.mjs';
 
+// Test logins: env first, else .qa.env at the repo root (written by tests/qa-users.sh).
+const QA_ENV = new URL('../../.qa.env', import.meta.url);
+if (fs.existsSync(QA_ENV)) for (const line of fs.readFileSync(QA_ENV, 'utf8').split('\n')) {
+  const m = line.match(/^(QA_[A-Z_]+)=(.*)$/); if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+}
 const BASE = process.env.BASE || 'http://127.0.0.1:8096';
 const USER = process.env.QA_USER, PASS = process.env.QA_PASS;
 const SLUG = process.env.SLUG || 'casa-oliva';
@@ -1079,8 +1084,8 @@ async function liveChecks(dev, ctx, errors) {
 // 9. Security (HTTP only, once): roles per restaurant, signed table links and sessions,
 // abuse limits. Accounts from tests/qa-users.sh. Works in private mode (MV_PRIVATE=1, the
 // default) and public mode (wrangler dev --var MV_PRIVATE:0, then ONLY=security).
-const STAFF = process.env.QA_STAFF_USER || 'qa-staff', STAFF_PASS = process.env.QA_STAFF_PASS || 'local-test-51a064086eed';
-const OWNER = process.env.QA_OWNER_USER || 'qa-owner', OWNER_PASS = process.env.QA_OWNER_PASS || 'local-test-b149b61dcbe0';
+const STAFF = process.env.QA_STAFF_USER || 'qa-staff', STAFF_PASS = process.env.QA_STAFF_PASS;
+const OWNER = process.env.QA_OWNER_USER || 'qa-owner', OWNER_PASS = process.env.QA_OWNER_PASS;
 const OWNED = 'casa-oliva-a'; // qa-owner's restaurant; qa-staff is staff of SLUG
 let testIp = 0;
 const freshIp = () => `10.${(process.pid >> 8) & 255}.${process.pid & 255}.${++testIp}`;
