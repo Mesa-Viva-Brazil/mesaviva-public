@@ -106,14 +106,21 @@ async function run(devName, ctxOpts) {
     for (let i = 0; i < n; i++) {
       const c = chips.nth(i), label = (await c.textContent()).trim();
       await c.click();
-      await page.waitForTimeout(700);
-      const ok = await page.evaluate((label) => {
+      // Smooth scroll: wait until the heading is in place (up to 4 s; a busy CI runner needs more than 700 ms)
+      const where = (label) => {
         const h = [...document.querySelectorAll('.cat h2')].find(h => h.textContent.trim() === label);
         const r = h.getBoundingClientRect();
         const covers = [...document.querySelectorAll('.top,.chips')].map(e => e.getBoundingClientRect().bottom);
         const top = Math.max(...covers);
         return { ok: r.top >= top - 1 && r.top < innerHeight, top: Math.round(r.top), bars: Math.round(top) };
-      }, label);
+      };
+      await page.waitForFunction((label) => {
+        const h = [...document.querySelectorAll('.cat h2')].find(h => h.textContent.trim() === label);
+        const top = Math.max(...[...document.querySelectorAll('.top,.chips')].map(e => e.getBoundingClientRect().bottom));
+        const t = h.getBoundingClientRect().top;
+        return t >= top - 1 && t < innerHeight;
+      }, label, { timeout: 4000 }).catch(() => {});
+      const ok = await page.evaluate(where, label);
       rec(devName, `chip "${label}" shows its heading`, ok.ok, `heading.top=${ok.top} bars.bottom=${ok.bars}`);
     }
   }
