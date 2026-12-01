@@ -192,6 +192,23 @@ mod tests {
         assert_eq!(meal(a), "jantar");
     }
     #[test]
+    fn meal_window_boundaries() {
+        // Brazil, UTC-3: lunch up to 15:59, dinner from 16:00 (issue #21)
+        let at = |s: &str| parse_local_datetime(s).unwrap();
+        assert_eq!(meal(at("2026-11-20 11:00")), "almoco");
+        assert_eq!(meal(at("2026-11-20 15:59")), "almoco");
+        assert_eq!(meal(at("2026-11-20 16:00")), "jantar");
+        assert_eq!(meal(at("2026-11-20 23:59")), "jantar");
+        // Same table, same meal: one check
+        assert_eq!(check_key(7, at("2026-11-20 12:05")), check_key(7, at("2026-11-20 14:40")));
+        assert_ne!(check_key(7, at("2026-11-20 15:59")), check_key(7, at("2026-11-20 16:00")));
+        // Current behaviour, pinned on purpose: after midnight is the NEXT day's lunch, so a
+        // dinner that runs past 00:00 becomes two checks. Change only with the decision on #21.
+        assert_eq!(meal(at("2026-11-21 00:30")), "almoco");
+        assert_ne!(check_key(7, at("2026-11-20 23:30")), check_key(7, at("2026-11-21 00:30")));
+        assert_eq!(local_day(at("2026-11-21 00:30")), local_day(at("2026-11-20 23:30")) + 1);
+    }
+    #[test]
     fn switchback_balanced() {
         // Over 14 days each weekday gets one on and one off day.
         let start = days_from_civil(2026, 10, 1);
