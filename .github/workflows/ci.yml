@@ -64,7 +64,8 @@ jobs:
         working-directory: tools/e2e
         run: |
           npm ci
-          npx playwright-core install --with-deps chromium
+          # Ubuntu mirrors time out now and then while fetching fonts: retry before failing the run
+          for i in 1 2 3; do npx playwright-core install --with-deps chromium && break; [ $i = 3 ] && exit 1; echo "retry $i"; sleep 20; done
       - name: Browser suite
         run: BASE=http://127.0.0.1:8787 node tools/e2e/check.mjs   # logins from .qa.env (tests/qa-users.sh)
       - name: Server log on failure
