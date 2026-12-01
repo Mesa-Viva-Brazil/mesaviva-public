@@ -9,6 +9,8 @@
 //!   mesaviva-admin user super <name> on|off            everything, every restaurant
 //!   mesaviva-admin restaurant logo <slug> <file.svg>   QR mark (cleaned: shapes only, no scripts)
 //!   add --local to work on the `wrangler dev` database instead of the live one.
+//!   A second deploy (e.g. `mesaviva-v2`) is picked with MV_WRANGLER_CONFIG=wrangler.v2.toml:
+//!   its `database_name` is used and the config is passed to wrangler (default: `mesaviva`).
 //!
 //! Roles: owner = dashboard, QR, settings, POS import, reset + the staff tablet;
 //! staff = the staff tablet only. New users have no access until granted.
@@ -17,7 +19,30 @@ use serde_json::Value;
 use std::{io::Write, process::Command};
 
 const ITER: u32 = 100_000;
-const DB: &str = "mesaviva";
+const DEFAULT_DB: &str = "mesaviva";
+
+/// `database_name` from a wrangler config (first `[[d1_databases]]` entry).
+fn db_name_in(config: &str) -> Option<String> {
+    config.lines().map(str::trim).find_map(|l| {
+        let v = l.strip_prefix("database_name")?.trim_start().strip_prefix('=')?.trim();
+        let v = v.split('#').next()?.trim().trim_matches('"');
+        (!v.is_empty()).then(|| v.to_string())
+    })
+}
+
+/// `d1 execute <db> [--config <file>]` for wrangler. With MV_WRANGLER_CONFIG set, the database
+/// named in that file is used, so a second deploy never writes to the first one's database.
+fn d1_target() -> Result<Vec<String>, String> {
+    match std::env::var("MV_WRANGLER_CONFIG").ok().filter(|s| !s.is_empty()) {
+        None => Ok(vec![DEFAULT_DB.into()]),
+        Some(cfg) => {
+            let path = project_root().join(&cfg);
+            let text = std::fs::read_to_string(&path).map_err(|e| format!("MV_WRANGLER_CONFIG {}: {e}", path.display()))?;
+            let db = db_name_in(&text).ok_or_else(|| format!("no database_name in {}", path.display()))?;
+            Ok(vec![db, "--config".into(), cfg])
+        }
+    }
+}
 
 fn now_ms() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64
@@ -69,7 +94,9 @@ fn sql_str(s: &str) -> String {
 /// Read-only SQL (no secrets) through wrangler; returns rows.
 fn d1_read(sql: &str, local: bool) -> Result<Vec<Value>, String> {
     let out = Command::new("npx")
-        .args(["-y", "wrangler@4", "d1", "execute", DB, if local { "--local" } else { "--remote" }, "--json", "--yes", "--command", sql])
+        .args(["-y", "wrangler@4", "d1", "execute"])
+        .args(d1_target()?)
+        .args([if local { "--local" } else { "--remote" }, "--json", "--yes", "--command", sql])
         .current_dir(project_root())
         .output()
         .map_err(|e| format!("could not run npx wrangler: {e}"))?;
@@ -93,7 +120,9 @@ fn d1(sql: &str, local: bool) -> Result<Vec<Value>, String> {
     let f = dir.join("q.sql");
     std::fs::File::create(&f).and_then(|mut h| h.write_all(sql.as_bytes())).map_err(|e| e.to_string())?;
     let out = Command::new("npx")
-        .args(["-y", "wrangler@4", "d1", "execute", DB, if local { "--local" } else { "--remote" }, "--json", "--yes", "--file"])
+        .args(["-y", "wrangler@4", "d1", "execute"])
+        .args(d1_target()?)
+        .args([if local { "--local" } else { "--remote" }, "--json", "--yes", "--file"])
         .arg(&f)
         .current_dir(project_root())
         .output();
@@ -296,4 +325,16 @@ fn set(user: &str, local: bool, stdin: bool) -> Result<(), String> {
     )?;
     println!("Password saved for '{user}'. Existing sessions for this user were signed out.");
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::db_name_in;
+
+    #[test]
+    fn reads_database_name_from_wrangler_config() {
+        let cfg = "name = \"mesaviva-v2\"\n[[d1_databases]]\nbinding = \"DB\"\ndatabase_name = \"mesaviva-v2\"   # comment\ndatabase_id = \"x\"\n";
+        assert_eq!(db_name_in(cfg).as_deref(), Some("mesaviva-v2"));
+        assert_eq!(db_name_in("name = \"x\"\n"), None);
+    }
 }
