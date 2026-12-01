@@ -83,6 +83,8 @@ jobs:
           for i in 1 2 3; do npx playwright-core install --with-deps chromium && break; [ $i = 3 ] && exit 1; echo "retry $i"; sleep 20; done
       - name: Browser suite
         run: BASE=http://127.0.0.1:8787 node tools/e2e/check.mjs   # logins from .qa.env (tests/qa-users.sh)
+      - name: Dropped-connection checks
+        run: BASE=http://127.0.0.1:8787 node tools/e2e/offline.mjs
       - name: Server log on failure
         if: failure()
         run: tail -200 wrangler-dev.log

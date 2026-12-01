@@ -6,7 +6,7 @@
   function brl(c) { var s = (c / 100).toFixed(2).split('.'); return 'R$ ' + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1]; }
   function toast(msg) { var el = $('toast'); el.textContent = msg; el.className = 'toast show'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = 'toast'; }, 2400); }
   function req(method, url, body, ok, fail) {
-    var x = new XMLHttpRequest(); x.open(method, url, true);
+    var x = new XMLHttpRequest(); x.open(method, url, true); x.timeout = 15000;
     if (body) x.setRequestHeader('Content-Type', 'application/json');
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
@@ -107,6 +107,24 @@
       if (cfg.modeC) sum(); // the tap grid shows which dishes are sold out
     }
   }
+
+  /* Connection (restaurant Wi-Fi drops): a request gives up after 15 s so polling never stalls;
+     after 2 failed polls in a row a red bar says the screen may be out of date; it clears on the
+     next good poll, and polling resumes at once when the device is back online. */
+  var netFails = 0, netOkAt = Date.now();
+  function hhmm(t) { var d = new Date(t); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  function net(ok) {
+    if (ok) { netFails = 0; netOkAt = Date.now(); } else netFails++;
+    var b = document.getElementById('netbar');
+    if (netFails >= 2) {
+      if (!b) {
+        b = document.createElement('div'); b.id = 'netbar'; b.setAttribute('role', 'alert');
+        b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999;padding:10px 14px;background:#b42318;color:#fff;font:600 15px/1.35 system-ui,sans-serif;text-align:center';
+        document.body.appendChild(b);
+      }
+      b.textContent = 'Sem conexão: esta tela pode estar desatualizada (última atualização às ' + hhmm(netOkAt) + '). Tentando de novo…';
+    } else if (b) b.parentNode.removeChild(b);
+  }
   /* Polling (D1 free plan: every poll costs reads): every 4 s while something is pending or the
      screen was used in the last 30 s; 10 s after 30 s with nothing to do, 15 s after 2 min; snaps
      back to 4 s on a tap, a key or a new item; stops while the tab is hidden. */
@@ -125,10 +143,11 @@
     if (document.visibilityState === 'hidden') { clearTimeout(timer); timer = null; return; }
     if (inflight) { again = true; return; }
     inflight = true; clearTimeout(timer); timer = null;
-    req('GET', '/api/staff/' + cfg.r + '/feed', null, function (d) { render(d); settle(d.calls.length + d.orders.length > 0); }, function () { settle(null); });
+    req('GET', '/api/staff/' + cfg.r + '/feed', null, function (d) { net(true); render(d); settle(d.calls.length + d.orders.length > 0); }, function () { net(false); settle(null); });
   }
   function used() { usedAt = Date.now(); if (timer && nextAt - usedAt > 4000) schedule(); }
   document.addEventListener('pointerdown', used); document.addEventListener('keydown', used);
+  window.addEventListener('online', function () { usedAt = Date.now(); poll(); });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') { clearTimeout(timer); timer = null; } else { usedAt = Date.now(); poll(); }
   });

@@ -167,6 +167,8 @@ async function run(devName, ctxOpts) {
     // tapping the dark backdrop closes it
     const box = await page.locator('#sheet').boundingBox();
     await page.mouse.click(box.x + 5, box.y + 5);
+    // closing is animated: give a slow CI runner up to 2 s
+    await page.waitForFunction(() => document.getElementById('sheet').hidden, null, { timeout: 2000 }).catch(() => {});
     rec(devName, 'tap outside closes sheet', !(await sheetOpen(page)));
     // background must not scroll while the sheet is open
     await page.locator(`.dish[data-id="${ids[0]}"] .photo`).click();
@@ -1280,6 +1282,8 @@ async function polishChecks() {
     && vendor.some(v => v.startsWith('draco/1.5.6/draco_decoder.wasm 200')) && mv && mv.ar === '' && mv.modes === 'webxr scene-viewer quick-look' && mv.scale === 'fixed' && mv.ios && mv.draco === '/static/vendor/draco/1.5.6/',
     JSON.stringify({ loaded, ext: ext.slice(0, 2), vendor, mv }));
   // after loading, "turn it with your finger" is helper text, not a disabled button
+  // (menu.js swaps it in right after model-viewer's load event: wait up to 3 s for it)
+  await page.waitForFunction(() => !!document.querySelector('#sheet-actions p.helper') && !document.querySelector('#sheet-actions button[disabled]'), null, { timeout: 3000 }).catch(() => {});
   const hint = await page.evaluate(() => ({ p: !!document.querySelector('#sheet-actions p.helper'), dis: document.querySelectorAll('#sheet-actions button[disabled]').length }));
   rec(dev, 'copy: 3D rotate hint is plain helper text (no disabled button)', hint.p && hint.dis === 0, JSON.stringify(hint));
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);

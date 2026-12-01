@@ -24,7 +24,7 @@ use std::collections::{HashMap, HashSet};
 use worker::*;
 
 /// Bump when static JS/CSS change (static files are cached for a day).
-pub const ASSET_V: &str = "32";
+pub const ASSET_V: &str = "33";
 
 pub fn now_ms() -> i64 {
     js_sys::Date::now() as i64

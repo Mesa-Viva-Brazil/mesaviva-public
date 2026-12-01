@@ -10,7 +10,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function toast(msg) { var t = $('toast'); if (!t) return; t.textContent = msg; t.className = 'toast show'; clearTimeout(toast.t); toast.t = setTimeout(function () { t.className = 'toast'; }, 2400); }
   function req(method, url, body, ok, fail) {
-    var x = new XMLHttpRequest(); x.open(method, url, true);
+    var x = new XMLHttpRequest(); x.open(method, url, true); x.timeout = 15000;
     if (body) x.setRequestHeader('Content-Type', 'application/json');
     x.onreadystatechange = function () {
       if (x.readyState !== 4) return;
@@ -237,6 +237,24 @@
     }
   }
 
+
+  /* Connection (restaurant Wi-Fi drops): a request gives up after 15 s so polling never stalls;
+     after 2 failed polls in a row a red bar says the screen may be out of date; it clears on the
+     next good poll, and polling resumes at once when the device is back online. */
+  var netFails = 0, netOkAt = Date.now();
+  function hhmm(t) { var d = new Date(t); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+  function net(ok) {
+    if (ok) { netFails = 0; netOkAt = Date.now(); } else netFails++;
+    var b = document.getElementById('netbar');
+    if (netFails >= 2) {
+      if (!b) {
+        b = document.createElement('div'); b.id = 'netbar'; b.setAttribute('role', 'alert');
+        b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999;padding:10px 14px;background:#b42318;color:#fff;font:600 15px/1.35 system-ui,sans-serif;text-align:center';
+        document.body.appendChild(b);
+      }
+      b.textContent = 'Sem conexão: esta tela pode estar desatualizada (última atualização às ' + hhmm(netOkAt) + '). Tentando de novo…';
+    } else if (b) b.parentNode.removeChild(b);
+  }
   /* ---------- polling ----------
      D1 free plan: every poll costs reads. Every `every` ms while something is open or the screen
      was used in the last 30 s; 10 s after 30 s with nothing open, 15 s after 2 min; back to
@@ -263,13 +281,15 @@
     var url = live ? '/api/admin/' + cfg.r + '/live' + (n % 6 === 0 ? '?avg=1' : '') : '/api/staff/' + cfg.r + '/feed?lite=1';
     n++;
     req('GET', url, null, function (d) {
+      net(true);
       var skew = d.now - Date.now();
       if (live) renderLive(d, skew); else if (view === 'cozinha') renderKitchen(d, skew); else renderWaiter(d, skew);
       done(d.calls.length + d.orders.length > 0);
-    }, function () { done(null); });
+    }, function () { net(false); done(null); });
   }
   function used() { usedAt = Date.now(); if (timer && nextAt - usedAt > every) schedule(); }
   document.addEventListener('pointerdown', used); document.addEventListener('keydown', used);
+  window.addEventListener('online', function () { usedAt = Date.now(); poll(); });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') { clearTimeout(timer); timer = null; }
     else { usedAt = Date.now(); poll(); }
